@@ -12,5 +12,6 @@ dependencies {
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation("org.springframework.boot:spring-boot-starter-graphql-test")
+    testImplementation("org.springframework.security:spring-security-core")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
