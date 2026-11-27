@@ -79,7 +79,7 @@ class WorkspaceControllerTest {
   }
 
   @Test
-  void noArgumentsAskForTheDefaultFirstPage() {
+  void noArgumentsAsksForTheDefaultFirstPage() {
     PageQuery defaultFirstPage = new PageQuery(20, null, null, false);
     Page<com.organizer.domain.workspace.Workspace> defaultPage =
         new Page<com.organizer.domain.workspace.Workspace>(List.of(MY_ORGANIZER), false, false);
@@ -176,7 +176,7 @@ class WorkspaceControllerTest {
   }
 
   @Test
-  void invalidPagingArgumentsAreBadInput() {
+  void invalidPagingArgumentsAreBadUserInput() {
     as(AUTHENTICATED_USER)
         .document(
             """

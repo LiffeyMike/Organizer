@@ -32,7 +32,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @Import({UserNodeResolver.class, WorkspaceNodeResolver.class})
 class NodeQueryTest {
 
-  private static User SIDESHOW_BOB =
+  private static final User SIDESHOW_BOB =
       new User(
           new UserId(UUID.randomUUID()),
           new Email("sideshow.bob@krusty.clown"),
@@ -43,7 +43,7 @@ class NodeQueryTest {
   private static final AuthenticatedUser AUTHENTICATED_USER =
       new AuthenticatedUser(SIDESHOW_BOB.id(), SIDESHOW_BOB.email());
 
-  private static Workspace FUNHOUSE =
+  private static final Workspace FUNHOUSE =
       new Workspace(
           new WorkspaceId(UUID.randomUUID()),
           "The Funhouse",
@@ -51,7 +51,7 @@ class NodeQueryTest {
           SIDESHOW_BOB.id(),
           Instant.EPOCH);
 
-  private static String NODE_QUERY =
+  private static final String NODE_QUERY =
       """
       query Node($id: ID!) {
         node(id: $id) {

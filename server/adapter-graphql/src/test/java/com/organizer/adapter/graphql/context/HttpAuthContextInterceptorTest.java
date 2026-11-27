@@ -1,6 +1,7 @@
 package com.organizer.adapter.graphql.context;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.organizer.adapter.graphql.error.UseCaseInvoker;
@@ -103,6 +104,8 @@ public class HttpAuthContextInterceptorTest {
                 .singleElement()
                 .satisfies(error ->
                     assertThat(error.getExtensions()).containsEntry("code", "UNAUTHENTICATED")));
+
+    verifyNoInteractions(getCurrentUserUseCase);
   }
 
   @Test
