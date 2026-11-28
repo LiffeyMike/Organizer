@@ -1,13 +1,11 @@
 package com.organizer.adapter.graphql.id;
 
-import java.util.UUID;
-
-import org.junit.jupiter.api.Test;
-
-import com.organizer.adapter.graphql.error.BadUserInputException;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.organizer.adapter.graphql.error.BadUserInputException;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
 
 class GlobalIdTest {
 
@@ -36,7 +34,26 @@ class GlobalIdTest {
 
   @Test
   void decodingANonUuidIdSegmentThrows() {
-    assertThatThrownBy(() -> GlobalId.decode("gid://organizer/Widget/not-a-uuid", "Wdiget"))
+    assertThatThrownBy(() -> GlobalId.decode("gid://organizer/Widget/not-a-uuid", "Widget"))
+        .isInstanceOf(BadUserInputException.class);
+  }
+
+  @Test
+  void typeNameReturnsTheEmbeddedType() {
+    String globalId = GlobalId.encode("Widget", UUID.randomUUID());
+
+    assertThat(GlobalId.typeNameOf(globalId)).isEqualTo("Widget");
+  }
+
+  @Test
+  void typeNameOfRejectsAMissingPrefix() {
+    assertThatThrownBy(() -> GlobalId.typeNameOf("not-a-global-id" + UUID.randomUUID()))
+        .isInstanceOf(BadUserInputException.class);
+  }
+
+  @Test
+  void typeNameOfRejectsAnEmptyTypeSegment() {
+    assertThatThrownBy(() -> GlobalId.typeNameOf("gid://organizer//" + UUID.randomUUID()))
         .isInstanceOf(BadUserInputException.class);
   }
 }
