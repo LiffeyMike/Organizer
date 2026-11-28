@@ -131,7 +131,7 @@ class RegisterUserUseCaseImplTest {
     }
 
     @Test
-    void makesTheNewUserTHeOwnerOfThatWorkspace() {
+    void makesTheNewUserTheOwnerOfThatWorkspace() {
       givenRegistrationSucceeds();
 
       useCase.execute(validCommand());

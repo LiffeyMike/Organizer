@@ -24,7 +24,7 @@ class ConnectionsTest {
   private static final String CURSOR = CursorCodec.encode(POSITION.sortKey(), POSITION.id());
 
   @Nested
-  class PageQueryFromRelayArgurments {
+  class PageQueryFromRelayArguments {
 
     @Test
     void noArgumentsIsTheFirstDefaultSizedPage() {

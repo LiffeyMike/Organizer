@@ -85,13 +85,13 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
                     "password", "food",
                     "displayName", "Nemo"))
             .execute();
-    String orginalRefreshToken =
+    String originalRefreshToken =
         registration.path("userRegister.session.refreshToken").entity(String.class).get();
 
     var firstRotation =
         graphQlTester
             .document(SESSION_REFRESH)
-            .variable("input", Map.of("refreshToken", orginalRefreshToken))
+            .variable("input", Map.of("refreshToken", originalRefreshToken))
             .execute();
 
     firstRotation.path("sessionRefresh.userErrors").entityList(Object.class).hasSize(0);
@@ -101,7 +101,7 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
     var replay =
         graphQlTester
             .document(SESSION_REFRESH)
-            .variable("input", Map.of("refreshToken", orginalRefreshToken))
+            .variable("input", Map.of("refreshToken", originalRefreshToken))
             .execute();
 
     replay

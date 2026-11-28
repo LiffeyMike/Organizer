@@ -13,7 +13,7 @@ class PasswordHasherTest {
   private static final PasswordHasher hasher = new PasswordHasher();
 
   @Test
-  void hasIsBcryptAtCost12() {
+  void hashIsBcryptAtCost12() {
     HashedPassword hashed = hasher.hash(RAW);
 
     assertThat(hashed.value()).matches("^\\$2[aby]?\\$12\\$.{53}$").isNotEqualTo(RAW);
