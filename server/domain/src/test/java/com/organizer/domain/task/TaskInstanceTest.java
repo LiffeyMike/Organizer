@@ -1,6 +1,7 @@
 package com.organizer.domain.task;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.organizer.coreconfig.error.ConflictException;
@@ -13,7 +14,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import java.util.stream.Stream;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class TaskInstanceTest {
 
@@ -105,6 +111,13 @@ class TaskInstanceTest {
         .hasMessage("A recurring occurrence needs a due date");
   }
 
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("invalidCreateForArgs")
+  void createForRejectsNullRequiredValues(
+      String description, ThrowingCallable call, String argument) {
+    assertThatNullPointerException().isThrownBy(call).withMessage(argument);
+  }
+
   @Test
   void completeSetsDoneCompletedAtAndCompletedBy() {
     TaskInstance task =
@@ -165,5 +178,31 @@ class TaskInstanceTest {
     assertThatThrownBy(task::reopen)
         .isInstanceOf(ConflictException.class)
         .hasMessage("Only a completed task can be reopened");
+  }
+
+  static Stream<Arguments> invalidCreateForArgs() {
+    return Stream.of(
+        Arguments.of(
+            "createFor: null TaskInstanceId",
+            (ThrowingCallable)
+                () -> TaskInstance.createFor(null, COLLECT_LUCIA_FROM_PRISON, null, EARLY),
+            "id"),
+        Arguments.of(
+            "createFor: null TaskDefinition",
+            (ThrowingCallable)
+                () ->
+                    TaskInstance.createFor(
+                        new TaskInstanceId(UUID.randomUUID()), null, null, EARLY),
+            "definition"),
+        Arguments.of(
+            "createFor: null clock",
+            (ThrowingCallable)
+                () ->
+                    TaskInstance.createFor(
+                        new TaskInstanceId(UUID.randomUUID()),
+                        COLLECT_LUCIA_FROM_PRISON,
+                        null,
+                        null),
+            "clock"));
   }
 }

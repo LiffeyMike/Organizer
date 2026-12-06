@@ -22,6 +22,10 @@ public record TaskInstance(
 
   public static TaskInstance createFor(
       TaskInstanceId id, TaskDefinition definition, LocalDate dueDate, Clock clock) {
+    Objects.requireNonNull(id, "id");
+    Objects.requireNonNull(definition, "definition");
+    Objects.requireNonNull(clock, "clock");
+
     if (!definition.isActive()) {
       throw new ConflictException("Cannot add an occurrence to an archived task");
     }
