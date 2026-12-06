@@ -27,7 +27,7 @@ public record TaskInstance(
     }
 
     if (definition.type() == TaskDefinitionType.RECURRING && dueDate == null) {
-      throw new IllegalArgumentException("A recurring occurence needs a due date");
+      throw new IllegalArgumentException("A recurring occurrence needs a due date");
     }
 
     return new TaskInstance(
