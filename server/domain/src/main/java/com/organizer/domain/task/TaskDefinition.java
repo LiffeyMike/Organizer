@@ -49,8 +49,7 @@ public record TaskDefinition(
         clock);
   }
 
-  public static TaskDefinition createSubtask(
-      TaskDefinition parent,
+  public TaskDefinition createSubtask(
       TaskDefinitionId id,
       String title,
       String description,
@@ -58,25 +57,24 @@ public record TaskDefinition(
       Priority priority,
       UserId createdBy,
       Clock clock) {
-    Objects.requireNonNull(parent, "parent");
-    if (parent.isSubtask()) {
+    if (this.isSubtask()) {
       throw new ValidationException("A subtask cannot have subtasks of its own");
     }
 
-    if (!parent.isActive()) {
+    if (!this.isActive()) {
       throw new ConflictException("Cannot add a subtask to an archived task");
     }
 
     return create(
         id,
-        parent.workspaceId(),
+        this.workspaceId(),
         title,
         description,
         effort,
         priority,
-        parent.type(),
+        this.type(),
         null,
-        parent.id(),
+        this.id(),
         createdBy,
         clock);
   }
