@@ -1,5 +1,6 @@
 package com.organizer.adapter.persistence.workspace;
 
+import com.organizer.adapter.persistence.page.KeysetPages;
 import com.organizer.application.port.out.WorkspaceRepository;
 import com.organizer.coreconfig.id.UserId;
 import com.organizer.coreconfig.id.WorkspaceId;
@@ -32,8 +33,8 @@ public class WorkspaceRepositoryAdapter implements WorkspaceRepository {
 
   @Override
   public Page<Workspace> findPageForUser(UserId userId, PageQuery pageQuery) {
-    boolean hasCursor = pageQuery.afterSortKey() != null;
-    int fetchLimit = pageQuery.limit() + 1;
+    boolean hasCursor = KeysetPages.hasCursor(pageQuery);
+    int fetchLimit = KeysetPages.fetchLimit(pageQuery);
 
     List<JpaWorkspace> rows =
         pageQuery.backward()
@@ -42,17 +43,6 @@ public class WorkspaceRepositoryAdapter implements WorkspaceRepository {
             : jpaRepository.findForwardPageForUser(
                 userId.id(), hasCursor, pageQuery.afterSortKey(), pageQuery.afterId(), fetchLimit);
 
-    boolean hasMore = rows.size() > pageQuery.limit();
-    List<Workspace> items =
-        (hasMore ? rows.subList(0, pageQuery.limit()) : rows)
-            .stream().map(mapper::toDomain).toList();
-
-    if (pageQuery.backward()) {
-      items = items.reversed();
-    }
-
-    return pageQuery.backward()
-        ? new Page<>(items, hasCursor, hasMore)
-        : new Page<>(items, hasMore, hasCursor);
+    return KeysetPages.toPage(rows, pageQuery, mapper::toDomain);
   }
 }
