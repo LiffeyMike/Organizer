@@ -4,7 +4,9 @@ import com.organizer.application.port.out.UserRepository;
 import com.organizer.coreconfig.id.UserId;
 import com.organizer.domain.user.Email;
 import com.organizer.domain.user.User;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -35,5 +37,10 @@ public final class UserRepositoryFake implements UserRepository {
 
   public void delete(UserId id) {
     users.remove(id);
+  }
+
+  @Override
+  public List<User> findAllByIds(Collection<UserId> ids) {
+    return users.values().stream().filter(user -> ids.contains(user.id())).toList();
   }
 }

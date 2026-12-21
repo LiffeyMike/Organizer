@@ -4,6 +4,8 @@ import com.organizer.application.port.out.UserRepository;
 import com.organizer.coreconfig.id.UserId;
 import com.organizer.domain.user.Email;
 import com.organizer.domain.user.User;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
@@ -36,5 +38,16 @@ public class UserRepositoryAdapter implements UserRepository {
   @Override
   public boolean existsByEmail(Email email) {
     return jpaRepository.existsByEmail(email.value());
+  }
+
+  @Override
+  public List<User> findAllByIds(Collection<UserId> ids) {
+    if (ids.isEmpty()) {
+      return List.of();
+    }
+
+    return jpaRepository.findAllById(ids.stream().map(UserId::id).toList()).stream()
+        .map(mapper::toDomain)
+        .toList();
   }
 }
