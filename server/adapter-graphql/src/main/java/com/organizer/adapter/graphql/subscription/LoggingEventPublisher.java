@@ -14,7 +14,7 @@ public class LoggingEventPublisher implements EventPublisherPort {
   @Override
   public void publish(TaskInstanceChangedEvent event) {
     log.debug(
-        "TaskInstance {} {}  in workspace {}",
+        "TaskInstance {} {} in workspace {}",
         event.instance().id().id(),
         event.changeType(),
         event.workspaceId().id());

@@ -1,6 +1,5 @@
 package com.organizer.application.task;
 
-import com.organizer.application.port.out.EventPublisherPort;
 import com.organizer.application.port.out.TaskDefinitionRepository;
 import com.organizer.application.workspace.WorkspaceAuthorizationService;
 import com.organizer.coreconfig.error.NotFoundException;
@@ -9,7 +8,6 @@ import com.organizer.domain.task.RecurrenceRule;
 import com.organizer.domain.task.TaskDefinition;
 import com.organizer.domain.task.TaskDefinitionType;
 import java.time.Clock;
-
 import org.springframework.stereotype.Service;
 
 @Service
