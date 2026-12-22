@@ -10,11 +10,12 @@ import com.organizer.domain.user.User;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-class UserRepositoryAdapaterTest extends AbstractIntegrationTest {
+class UserRepositoryAdapterTest extends AbstractIntegrationTest {
 
   private final Clock fixedClock =
       Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
@@ -48,5 +49,38 @@ class UserRepositoryAdapaterTest extends AbstractIntegrationTest {
     adapter.save(User.register(userId, email, userPassword, displayName, fixedClock));
 
     assertThat(adapter.existsByEmail(email)).isTrue();
+  }
+
+  @Test
+  void findAllByIdsReturnsOnlyExistingUsers() {
+    User bex =
+        User.register(
+            new UserId(UUID.randomUUID()),
+            new Email("bex@witch.cov"),
+            new HashedPassword("anything"),
+            "Bex",
+            fixedClock);
+    User bog =
+        User.register(
+            new UserId(UUID.randomUUID()),
+            new Email("bog@deep.dark"),
+            new HashedPassword("evil"),
+            "Bog",
+            fixedClock);
+
+    adapter.save(bex);
+    adapter.save(bog);
+
+    List<User> users =
+        adapter.findAllByIds(List.of(bex.id(), bog.id(), new UserId(UUID.randomUUID())));
+
+    assertThat(users).containsExactlyInAnyOrder(bex, bog);
+  }
+
+  @Test
+  void findAllByIdsOfEmptyIsEmpty() {
+    List<User> users = adapter.findAllByIds(List.of());
+
+    assertThat(users).isEmpty();
   }
 }
