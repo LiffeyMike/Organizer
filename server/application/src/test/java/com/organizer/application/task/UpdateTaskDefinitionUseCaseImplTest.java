@@ -47,7 +47,7 @@ class UpdateTaskDefinitionUseCaseImplTest {
 
   private UpdateTaskDefinitionUseCaseImpl useCase;
 
-  private static final UserId ACTING_USER = new UserId(UUID.randomUUID());
+  private static final UserId ACTING_USER_ID = new UserId(UUID.randomUUID());
   private static final WorkspaceId WORKSPACE = new WorkspaceId(UUID.randomUUID());
 
   private final TaskDefinition existingDefinition =
@@ -68,7 +68,7 @@ class UpdateTaskDefinitionUseCaseImplTest {
 
   private final UpdateTaskDefinitionCommand command =
       new UpdateTaskDefinitionCommand(
-          ACTING_USER,
+          ACTING_USER_ID,
           WORKSPACE,
           existingDefinition.id(),
           "Test the code",
@@ -89,7 +89,7 @@ class UpdateTaskDefinitionUseCaseImplTest {
   void nonMemberIsForbiddenAndNothingIsRead() {
     doThrow(new ForbiddenException("Not a member"))
         .when(workspaceAuthorizationService)
-        .requireMember(ACTING_USER, WORKSPACE);
+        .requireMember(ACTING_USER_ID, WORKSPACE);
 
     assertThatThrownBy(() -> useCase.execute(command))
         .isInstanceOf(ForbiddenException.class)
@@ -157,12 +157,12 @@ class UpdateTaskDefinitionUseCaseImplTest {
             null,
             null,
             null,
-            ACTING_USER,
+            ACTING_USER_ID,
             FIXED_CLOCK);
 
     UpdateTaskDefinitionCommand illegalUpdateCommand =
         new UpdateTaskDefinitionCommand(
-            ACTING_USER,
+            ACTING_USER_ID,
             WORKSPACE,
             oneOffDefinition.id(),
             "Title",
@@ -194,12 +194,12 @@ class UpdateTaskDefinitionUseCaseImplTest {
             null,
             null,
             new RecurrenceRule("FREQ=WEEKLY", LocalDate.parse("2026-02-01")),
-            ACTING_USER,
+            ACTING_USER_ID,
             FIXED_CLOCK);
 
     UpdateTaskDefinitionCommand illegalUpdateCommand =
         new UpdateTaskDefinitionCommand(
-            ACTING_USER,
+            ACTING_USER_ID,
             WORKSPACE,
             recurringDefinition.id(),
             "Title",
@@ -231,12 +231,12 @@ class UpdateTaskDefinitionUseCaseImplTest {
             null,
             null,
             new RecurrenceRule("FREQ=WEEKLY", LocalDate.parse("2026-02-01")),
-            ACTING_USER,
+            ACTING_USER_ID,
             FIXED_CLOCK);
 
     UpdateTaskDefinitionCommand updateCommand =
         new UpdateTaskDefinitionCommand(
-            ACTING_USER,
+            ACTING_USER_ID,
             WORKSPACE,
             recurringDefinition.id(),
             "Title",
@@ -275,14 +275,14 @@ class UpdateTaskDefinitionUseCaseImplTest {
             TaskDefinitionType.RECURRING,
             null,
             new TaskDefinitionId(UUID.randomUUID()),
-            ACTING_USER,
+            ACTING_USER_ID,
             FIXED_CLOCK.instant(),
             FIXED_CLOCK.instant(),
             null);
 
     UpdateTaskDefinitionCommand illegalUpdate =
         new UpdateTaskDefinitionCommand(
-            ACTING_USER,
+            ACTING_USER_ID,
             WORKSPACE,
             recurringSubtask.id(),
             "Updated title",
@@ -316,14 +316,14 @@ class UpdateTaskDefinitionUseCaseImplTest {
             TaskDefinitionType.RECURRING,
             null,
             new TaskDefinitionId(UUID.randomUUID()),
-            ACTING_USER,
+            ACTING_USER_ID,
             FIXED_CLOCK.instant(),
             FIXED_CLOCK.instant(),
             null);
 
     UpdateTaskDefinitionCommand updateCommand =
         new UpdateTaskDefinitionCommand(
-            ACTING_USER,
+            ACTING_USER_ID,
             WORKSPACE,
             recurringSubtask.id(),
             "Updated title",
