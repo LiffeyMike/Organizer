@@ -342,6 +342,7 @@ class UpdateTaskDefinitionUseCaseImplTest {
     TaskDefinition updatedDefinition = useCase.execute(updateCommand);
 
     assertThat(updatedDefinition.title()).isEqualTo(updateCommand.title());
+    assertThat(updatedDefinition.description()).isNull();
     assertThat(updatedDefinition.recurrenceRule()).isNull();
     assertThat(updatedDefinition.effort()).isEqualTo(updateCommand.effort());
     assertThat(updatedDefinition.priority()).isEqualTo(updateCommand.priority());

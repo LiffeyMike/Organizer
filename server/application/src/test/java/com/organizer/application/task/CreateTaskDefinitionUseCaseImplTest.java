@@ -37,6 +37,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -316,8 +318,8 @@ class CreateTaskDefinitionUseCaseImplTest {
   void subtaskTypeMustMatchParent() {
     TaskDefinition recurringParent =
         TaskDefinition.createRecurring(
-            recurringSubtaskCommand.parentDefinitionId(),
-            recurringSubtaskCommand.workspaceId(),
+            subtaskCommand.parentDefinitionId(),
+            subtaskCommand.workspaceId(),
             "Go for a run",
             null,
             null,
@@ -328,8 +330,8 @@ class CreateTaskDefinitionUseCaseImplTest {
 
     TaskDefinition oneOffParent =
         TaskDefinition.createOneOff(
-            subtaskCommand.parentDefinitionId(),
-            subtaskCommand.workspaceId(),
+            recurringSubtaskCommand.parentDefinitionId(),
+            recurringSubtaskCommand.workspaceId(),
             "Parent!",
             null,
             null,
@@ -339,11 +341,11 @@ class CreateTaskDefinitionUseCaseImplTest {
 
     when(taskDefinitionRepository.findByIdAndWorkspace(
             oneOffParent.id(), oneOffParent.workspaceId()))
-        .thenReturn(Optional.of(recurringParent));
+        .thenReturn(Optional.of(oneOffParent));
 
     when(taskDefinitionRepository.findByIdAndWorkspace(
             recurringParent.id(), recurringParent.workspaceId()))
-        .thenReturn(Optional.of(oneOffParent));
+        .thenReturn(Optional.of(recurringParent));
 
     assertThatThrownBy(() -> useCase.execute(subtaskCommand))
         .isInstanceOf(ValidationException.class)
@@ -519,8 +521,9 @@ class CreateTaskDefinitionUseCaseImplTest {
     assertThat(subtask.workspaceId()).isEqualTo(parent.workspaceId());
   }
 
-  @Test
-  void oneOffWithRecurrenceFieldsIsRejected() {
+  @ParameterizedTest
+  @CsvSource({"FREQ=WEEKLY, 2026-03-01", "FREQ=WEEKLY,", ", 2026-03-01"})
+  void oneOffWithRecurrenceFieldsIsRejected(String rrule, LocalDate recurrenceStart) {
     CreateTaskDefinitionCommand illegalCommand =
         new CreateTaskDefinitionCommand(
             actingUserId,
@@ -532,8 +535,8 @@ class CreateTaskDefinitionUseCaseImplTest {
             TaskDefinitionType.ONE_OFF,
             null,
             null,
-            "FREQ=WEEKLY",
-            LocalDate.parse("2026-04-04"));
+            rrule,
+            recurrenceStart);
 
     assertThatThrownBy(() -> useCase.execute(illegalCommand))
         .isInstanceOf(ValidationException.class)
