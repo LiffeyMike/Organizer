@@ -1,0 +1,72 @@
+scalar Date
+scalar DateTime
+
+enum TaskDefinitionType {
+  ONE_OFF
+  RECURRING
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+type TaskDefinition implements Node {
+  id: ID!
+  title: String!
+  description: String
+  effort: Int
+  priority: TaskPriority!
+  type: TaskDefinitionType!
+  "RFC 5545 RRULE. Null on a one-off and on a recurring subtask. Recurring subtasks follow their parent's schedule"
+  recurrenceRule: String
+  "Null on a one-off and on a recurring subtask"
+  recurrenceStart: Date
+  archivedAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type TaskDefinitionConnection {
+  edges: [TaskDefinitionEdge!]!
+  pageInfo: PageInfo!
+}
+
+type TaskDefinitionEdge {
+  cursor: String!
+  node: TaskDefinition!
+}
+
+type TaskInstance implements Node {
+  id: ID!
+  dueDate: Date
+  status: TaskStatus!
+  completedAt: DateTime
+  createdAt: DateTime!
+}
+
+type TaskInstanceConnection {
+  edges: [TaskInstanceEdge!]!
+  pageInfo: PageInfo!
+}
+
+type TaskInstanceEdge {
+  cursor: String!
+  node: TaskInstance!
+}
+
+extend type Workspace {
+  taskDefinitions(
+    first: Int, after: String, last: Int, before: String, includeArchived: Boolean
+  ): TaskDefinitionConnection!
+  taskInstances(
+    first: Int, after: String, last: Int, before: String, status: TaskStatus, from: Date, to: Date
+  ): TaskInstanceConnection!
+}

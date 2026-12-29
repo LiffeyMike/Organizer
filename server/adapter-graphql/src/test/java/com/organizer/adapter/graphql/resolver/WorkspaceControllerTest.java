@@ -10,6 +10,7 @@ import com.organizer.adapter.graphql.pagination.CursorCodec;
 import com.organizer.adapter.graphql.pagination.CursorPosition;
 import com.organizer.adapter.graphql.pagination.PageInfo;
 import com.organizer.adapter.security.AuthenticatedUser;
+import com.organizer.application.workspace.GetWorkspaceUseCase;
 import com.organizer.application.workspace.ListMyWorkspacesUseCase;
 import com.organizer.coreconfig.id.UserId;
 import com.organizer.coreconfig.id.WorkspaceId;
@@ -46,6 +47,7 @@ class WorkspaceControllerTest {
 
   @Autowired ExecutionGraphQlServiceTester graphQlTester;
 
+  @MockitoBean GetWorkspaceUseCase getWorkspaceUseCase;
   @MockitoBean ListMyWorkspacesUseCase listMyWorkspacesUseCase;
 
   private GraphQlTester as(AuthenticatedUser principal) {

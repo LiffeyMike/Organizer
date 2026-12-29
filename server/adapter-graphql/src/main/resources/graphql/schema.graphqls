@@ -29,6 +29,7 @@ type Query {
   nodes(ids: [ID!]!): [Node]!
   me: User!
   myWorkspaces(first: Int, after: String, last: Int, before: String): WorkspaceConnection!
+  workspace(id: ID!): Workspace
 }
 
 type Mutation {
